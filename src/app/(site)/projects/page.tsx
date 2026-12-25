@@ -7,6 +7,8 @@ import { db } from "@/lib/db";
 import { youtubeEmbed } from "@/lib/media";
 import { pageMeta } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = pageMeta({ title: "Projects & Gallery", description: "Installations, case studies, photos and videos from Hicon Engineering.", path: "/projects" });
 
 export default async function ProjectsPage() {
@@ -25,9 +27,9 @@ export default async function ProjectsPage() {
         <Container>
           <SectionHeading eyebrow="Projects" title="Installations" />
           <div className="grid gap-5 md:grid-cols-3">
-            {others.map((p) => (
+            {others.map((p, i) => (
               <article key={p.id} id={p.slug} className="card overflow-hidden">
-                <div className="relative aspect-[4/3]"><SmartImage src={p.image} alt={p.title} /></div>
+                <div className="relative aspect-[4/3]"><SmartImage src={p.image} alt={p.title} priority={i < 3} sizes="(min-width: 1280px) 406px, (min-width: 768px) 33vw, 100vw" /></div>
                 <div className="p-4">
                   <h3 className="font-display text-lg font-semibold">{p.title}</h3>
                   <p className="text-xs text-slate-500">{[p.client, p.location, p.year].filter(Boolean).join(" · ")}{p.illustrative && " · Representative scenario"}</p>
@@ -53,7 +55,7 @@ export default async function ProjectsPage() {
             {photos.map((g) => (
               <li key={g.id}>
                 <a href={g.url} target="_blank" rel="noopener" className="group relative block aspect-square overflow-hidden rounded-lg">
-                  <SmartImage src={g.url} alt={g.title} sizes="25vw" className="transition duration-500 group-hover:scale-105" />
+                  <SmartImage src={g.url} alt={g.title} sizes="(min-width: 1280px) 303px, (min-width: 768px) 25vw, 50vw" className="transition duration-500 group-hover:scale-105" />
                   <span className="absolute inset-x-0 bottom-0 bg-black/60 px-2 py-1 text-xs text-white">{g.title}</span>
                 </a>
               </li>

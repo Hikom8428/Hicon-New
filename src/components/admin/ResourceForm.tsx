@@ -1,11 +1,17 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { Markdown } from "@/components/ui/Markdown";
 import { RESOURCES, type Field, type ResourceKey } from "@/lib/resources";
 import { api, type ApiError } from "./client";
 import { FILE_ACCEPT, IMAGE_ACCEPT, UploadField } from "./UploadField";
+
+// Only needed once the editor opens the Preview tab.
+const Markdown = dynamic(() => import("@/components/ui/Markdown").then((m) => m.Markdown), {
+  ssr: false,
+  loading: () => <p className="text-sm text-slate-500">Loading preview…</p>,
+});
 
 type Row = Record<string, string>;
 type Values = Record<string, unknown>;

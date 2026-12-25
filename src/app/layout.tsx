@@ -8,8 +8,9 @@ import "./globals.css";
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const display = Barlow({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
 
-// Content is edited in the CMS, so pages are rendered per request.
-export const dynamic = "force-dynamic";
+// Upper bound on staleness for anything cached. CMS saves call revalidatePath, so
+// edits normally show at once; pages that must stay per-request set `force-dynamic`.
+export const revalidate = 3600;
 
 export const viewport: Viewport = { themeColor: "#0B3C6B" };
 export const metadata: Metadata = {

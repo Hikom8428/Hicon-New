@@ -30,8 +30,8 @@ export async function AboutView({ section }: { section: string }) {
           <Markdown>{content}</Markdown>
           {section === "overview" && (
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl"><SmartImage src="/images/site/factory.jpg" alt="Hicon manufacturing facility" /></div>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl"><SmartImage src="/images/site/office.jpg" alt="Hicon office building" /></div>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl"><SmartImage src="/images/site/factory.jpg" sizes="(min-width: 1280px) 486px, (min-width: 640px) 50vw, 100vw" alt="Hicon manufacturing facility" /></div>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl"><SmartImage src="/images/site/office.jpg" sizes="(min-width: 1280px) 486px, (min-width: 640px) 50vw, 100vw" alt="Hicon office building" /></div>
             </div>
           )}
         </div>

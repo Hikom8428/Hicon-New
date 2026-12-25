@@ -6,6 +6,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { db } from "@/lib/db";
 import { pageMeta } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = pageMeta({ title: "Services", description: "Design support, installation, commissioning, maintenance and spares for insulated doors and panels.", path: "/services" });
 
 export default async function ServicesPage() {

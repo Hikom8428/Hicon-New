@@ -6,6 +6,8 @@ import { pageMeta } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { telLink, whatsappLink } from "@/lib/whatsapp";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = pageMeta({ title: "Contact Us", description: "Phone, WhatsApp, email and works address of Hicon Engineering, Greater Noida.", path: "/contact" });
 
 export default async function ContactPage() {

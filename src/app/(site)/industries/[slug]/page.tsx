@@ -12,6 +12,10 @@ import { getProducts } from "@/lib/queries";
 import { pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
+
+export const revalidate = 3600;
+// Nothing is prerendered at build; each page is cached on its first visit.
+export const generateStaticParams = () => [];
 const load = cache((slug: string) => db.industry.findFirst({ where: { slug, active: true } }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -30,7 +34,7 @@ export default async function IndustryPage({ params }: Props) {
       <Container className="grid items-start gap-10 lg:grid-cols-2">
         <Markdown>{industry.description}</Markdown>
         <div>
-          {industry.image && <div className="relative aspect-[4/3] overflow-hidden rounded-xl"><SmartImage src={industry.image} alt={industry.name} /></div>}
+          {industry.image && <div className="relative aspect-[4/3] overflow-hidden rounded-xl"><SmartImage src={industry.image} alt={industry.name} priority sizes="(min-width: 1280px) 604px, (min-width: 1024px) 50vw, 100vw" /></div>}
           <Link href={`/quote?industry=${industry.slug}`} className="btn-accent mt-5 w-full">Discuss your requirement</Link>
         </div>
       </Container>

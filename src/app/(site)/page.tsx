@@ -15,6 +15,8 @@ import { getCategoriesWithProducts, getIndustries, getMasterCatalogue, getProduc
 import { pageMeta } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   return pageMeta({ title: "Hicon Engineering — Insulated Doors, Panels & Docking Solutions", description: s.heroSubtitle, path: "/", absoluteTitle: true });
@@ -59,7 +61,7 @@ export default async function HomePage() {
     <>
       <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-neutral-dark text-white">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 lg:grid-cols-2 lg:py-24">
-          <Reveal>
+          <div className="animate-rise">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-accent">{s.tagline}</p>
             <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl xl:text-6xl">{s.heroTitle}</h1>
             <p className="mt-5 max-w-xl text-lg text-slate-200">{s.heroSubtitle}</p>
@@ -70,12 +72,12 @@ export default async function HomePage() {
               </a>
             </div>
             <p className="mt-6 flex items-center gap-2 text-sm text-slate-300"><BadgeCheck className="h-4 w-4 text-accent" /> ISO 9001:2015 certified manufacturer</p>
-          </Reveal>
+          </div>
           <div className="relative aspect-[3/2] overflow-hidden rounded-2xl border border-white/20 shadow-2xl">
             {s.heroVideoUrl ? (
               <video src={s.heroVideoUrl} poster={s.heroImage || undefined} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />
             ) : (
-              <SmartImage src={s.heroImage} alt="Hicon insulated sliding and hinged doors installed in a cold room" priority sizes="(min-width: 1024px) 50vw, 100vw" />
+              <SmartImage src={s.heroImage} alt="Hicon insulated sliding and hinged doors installed in a cold room" priority sizes="(min-width: 1280px) 604px, (min-width: 1024px) calc(50vw - 36px), calc(100vw - 32px)" />
             )}
           </div>
         </div>
@@ -136,7 +138,7 @@ export default async function HomePage() {
               <div className="mb-10 grid gap-5 md:grid-cols-3">
                 {featured.map((p) => (
                   <Link key={p.id} href={`/projects#${p.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-xl">
-                    <SmartImage src={p.image} alt="" className="transition duration-500 group-hover:scale-105" />
+                    <SmartImage src={p.image} alt="" sizes="(min-width: 1280px) 406px, (min-width: 768px) 33vw, 100vw" className="transition duration-500 group-hover:scale-105" />
                     <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/20 to-transparent p-5 text-white">
                       <span className="font-display text-xl font-semibold">{p.title}</span>
                       <span className="text-sm text-slate-200">{p.location}{p.illustrative && " · Representative scenario"}</span>
@@ -158,7 +160,7 @@ export default async function HomePage() {
           <div className="flex w-max animate-marquee gap-10 pr-10 hover:[animation-play-state:paused]">
             {[...half, ...half].map((c, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={`${c.id}-${i}`} src={c.logoUrl} alt={i < clients.length ? c.name : ""} className="h-14 w-48 shrink-0 object-contain" />
+              <img key={`${c.id}-${i}`} src={c.logoUrl} alt={i < clients.length ? c.name : ""} loading="lazy" className="h-14 w-48 shrink-0 object-contain" />
             ))}
           </div>
         </section>

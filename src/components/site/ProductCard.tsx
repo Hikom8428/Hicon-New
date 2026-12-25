@@ -10,12 +10,15 @@ export interface CardData {
   categoryName: string;
 }
 
-export function ProductCard({ product }: { product: CardData }) {
+// Matches ProductGrid: 1 / 2 / 3 columns inside the max-w-7xl container.
+const CARD_SIZES = "(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
+
+export function ProductCard({ product, priority }: { product: CardData; priority?: boolean }) {
   const href = `/products/${product.slug}`;
   return (
     <article className="card card-hover group flex h-full flex-col overflow-hidden">
       <Link href={href} className="relative block aspect-[4/3] overflow-hidden bg-slate-100" tabIndex={-1} aria-hidden="true">
-        <SmartImage src={product.image} alt="" className="!object-contain transition duration-500 group-hover:scale-105" />
+        <SmartImage src={product.image} alt="" priority={priority} sizes={CARD_SIZES} className="!object-contain transition duration-500 group-hover:scale-105" />
         {product.badge && (
           <span className="absolute left-3 top-3 rounded-full bg-neutral-dark/85 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{product.badge}</span>
         )}

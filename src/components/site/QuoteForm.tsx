@@ -1,7 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, MessageCircle } from "lucide-react";
-import { leadSchema } from "@/lib/lead-schema";
 
 export interface QuoteFormProps {
   industries: { id: string; name: string }[];
@@ -33,13 +32,17 @@ export function QuoteForm({ industries, categories, defaultProductId = "", defau
       productId: productId === OTHER ? "" : productId,
       productType: productId === OTHER ? OTHER : (products.find((p) => p.id === productId)?.name ?? ""),
     };
-    const parsed = leadSchema.safeParse(payload);
-    if (!parsed.success) {
+    setStatus("sending"); // before the await, so a double click cannot submit twice
+    // Loaded on first submit to keep zod out of the initial bundle. If the chunk
+    // cannot be fetched, the server still validates the same schema.
+    const schema = await import("@/lib/lead-schema").catch(() => null);
+    const parsed = schema?.leadSchema.safeParse(payload);
+    if (parsed && !parsed.success) {
       setErrors(Object.fromEntries(parsed.error.issues.map((i) => [i.path.join("."), i.message])));
+      setStatus("idle");
       return;
     }
     setErrors({});
-    setStatus("sending");
     try {
       const res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const body = await res.json();

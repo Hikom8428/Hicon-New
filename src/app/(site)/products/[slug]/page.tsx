@@ -14,6 +14,10 @@ import { pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
+export const revalidate = 3600;
+// Nothing is prerendered at build; each page is cached on its first visit.
+export const generateStaticParams = () => [];
+
 const load = cache((slug: string) =>
   db.product.findFirst({
     where: { slug, active: true, category: { active: true } },

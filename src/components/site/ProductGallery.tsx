@@ -9,7 +9,7 @@ export function ProductGallery({ images, name }: { images: { url: string; alt: s
     <div>
       <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-white">
         {/* Portrait door photos are shown whole rather than cropped. */}
-        <SmartImage key={current?.url} src={current?.url ?? ""} alt={current?.alt || name} priority sizes="(min-width: 1024px) 50vw, 100vw" className="!object-contain" />
+        <SmartImage key={current?.url} src={current?.url ?? ""} alt={current?.alt || name} priority sizes="(min-width: 1280px) 604px, (min-width: 1024px) 50vw, 100vw" className="!object-contain" />
       </div>
       {images.length > 1 && (
         <div className="mt-3 flex gap-3 overflow-x-auto">

@@ -19,8 +19,12 @@ export default {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
       },
       boxShadow: { card: "0 1px 2px rgb(16 24 40 / .06), 0 8px 24px -12px rgb(16 24 40 / .18)" },
-      keyframes: { marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } } },
-      animation: { marquee: "marquee 32s linear infinite" },
+      keyframes: {
+        marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
+        // Entrance for above-the-fold content: transform only, so it paints before JavaScript (LCP).
+        rise: { from: { transform: "translateY(18px)" }, to: { transform: "translateY(0)" } },
+      },
+      animation: { marquee: "marquee 32s linear infinite", rise: "rise 0.45s ease-out" },
     },
   },
   plugins: [typography],

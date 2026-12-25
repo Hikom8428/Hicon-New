@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { AboutView, ABOUT_SECTIONS } from "@/components/site/AboutView";
 import { pageMeta } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 type Props = { params: Promise<{ section: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

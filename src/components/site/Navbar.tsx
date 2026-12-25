@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ChevronDown, Menu, MessageCircle, Phone, X } from "lucide-react";
 import { ABOUT_LINKS } from "./nav-data";
 
@@ -87,7 +87,7 @@ export function Navbar({ logo, industries, categories, phoneHref, whatsappHref }
               </div>
               <AnimatePresence>
                 {item.groups && open === item.label && (
-                  <motion.div
+                  <m.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 8 }}
@@ -110,7 +110,7 @@ export function Navbar({ logo, industries, categories, phoneHref, whatsappHref }
                         </ul>
                       </div>
                     ))}
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
             </li>

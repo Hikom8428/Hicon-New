@@ -3,6 +3,8 @@ import { QuoteFormLoader } from "@/components/site/QuoteSection";
 import { Container, PageHeader } from "@/components/site/Section";
 import { pageMeta } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = pageMeta({ title: "Request a Quote", description: "Send your opening size, temperature and city to get a quotation from Hicon.", path: "/quote" });
 
 export default async function QuotePage({ searchParams }: { searchParams: Promise<{ product?: string; industry?: string }> }) {

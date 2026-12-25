@@ -4,6 +4,8 @@ import { Container, PageHeader, SectionHeading } from "@/components/site/Section
 import { db } from "@/lib/db";
 import { pageMeta } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = pageMeta({ title: "Downloads", description: "Hicon master catalogue, certifications and technical datasheets.", path: "/downloads" });
 
 export default async function DownloadsPage() {

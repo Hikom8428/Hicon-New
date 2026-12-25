@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { pageMeta } from "@/lib/seo";
 import { cn, formatDate } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = pageMeta({ title: "Knowledge Hub", description: "Practical guides on cold room doors, insulated panels, clean rooms and loading bays.", path: "/blog" });
 
 export default async function BlogPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
@@ -29,9 +31,9 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         </div>
         {posts.length === 0 && <p className="card p-8 text-center text-slate-600">No articles in this category yet.</p>}
         <div className="grid gap-6 md:grid-cols-3">
-          {posts.map((post) => (
+          {posts.map((post, i) => (
             <Link key={post.id} href={`/blog/${post.slug}`} className="card card-hover flex flex-col overflow-hidden">
-              <div className="relative aspect-video"><SmartImage src={post.thumbnail} alt="" /></div>
+              <div className="relative aspect-video"><SmartImage src={post.thumbnail} alt="" priority={i < 3} sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw" /></div>
               <div className="p-5">
                 <p className="text-xs font-bold uppercase tracking-wider text-accent">{post.category?.name}</p>
                 <h2 className="mt-1 font-display text-xl font-semibold">{post.title}</h2>

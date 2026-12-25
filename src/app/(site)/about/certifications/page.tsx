@@ -5,6 +5,8 @@ import { Container, PageHeader } from "@/components/site/Section";
 import { db } from "@/lib/db";
 import { pageMeta } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = pageMeta({ title: "Certifications", description: "Quality certifications held by Hicon Engineering Company.", path: "/about/certifications" });
 
 export default async function CertificationsPage() {
