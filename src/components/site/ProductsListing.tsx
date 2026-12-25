@@ -26,6 +26,7 @@ export async function ProductsListing({ category, industry }: { category?: strin
   return (
     <>
       <PageHeader
+        breadcrumbLd
         title={activeCategory?.name ?? (activeIndustry ? `Products for ${activeIndustry.name}` : "Products")}
         text={activeCategory?.description ?? activeIndustry?.summary ?? "Insulated envelope, door and loading-bay products, made to your opening size."}
         crumbs={[{ label: "Products" }]}

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { countAt } from "../src/lib/countup";
 import { toCsv } from "../src/lib/csv";
+import { blogPostingSchema, productSchema } from "../src/lib/schema";
+import { cleanPath } from "../src/lib/seo";
 import { leadSchema } from "../src/lib/lead-schema";
 import { parseResource } from "../src/lib/resource-schema";
 import { RESOURCES } from "../src/lib/resources";
@@ -49,4 +51,15 @@ test("CMS input: slugs, partial updates, unsafe URLs", () => {
 test("WhatsApp links", () => {
   assert.equal(whatsappLink("076699 54777"), "https://wa.me/917669954777");
   assert.equal(whatsappLink("+91 76699 54777", "a b"), "https://wa.me/917669954777?text=a%20b");
+});
+
+test("SEO: canonical paths are clean and schema omits missing data", () => {
+  assert.equal(cleanPath("/products/?category=x#top"), "/products");
+  assert.equal(cleanPath("/"), "/");
+  const bare = productSchema({ slug: "a", name: "A", summary: "S", category: { name: "C" }, images: [], tempRange: "", thickness: "", insulationCore: "", operation: "" });
+  assert.equal("image" in bare, false);
+  assert.equal("additionalProperty" in bare, false);
+  const post = blogPostingSchema({ slug: "p", title: "P", excerpt: "E", thumbnail: "", publishedAt: null, updatedAt: new Date(0) }, "Co");
+  assert.equal("datePublished" in post, false);
+  assert.equal("image" in post, false);
 });

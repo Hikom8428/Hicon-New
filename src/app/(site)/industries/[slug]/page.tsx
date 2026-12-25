@@ -30,7 +30,7 @@ export default async function IndustryPage({ params }: Props) {
   const products = await getProducts({ industries: { some: { id: industry.id } } });
   return (
     <>
-      <PageHeader title={industry.name} text={industry.summary} crumbs={[{ label: "Industries", href: "/industries" }, { label: industry.name }]} />
+      <PageHeader breadcrumbLd title={industry.name} text={industry.summary} crumbs={[{ label: "Industries", href: "/industries" }, { label: industry.name }]} />
       <Container className="grid items-start gap-10 lg:grid-cols-2">
         <Markdown>{industry.description}</Markdown>
         <div>

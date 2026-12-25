@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { FileDown } from "lucide-react";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ProductGallery } from "@/components/site/ProductGallery";
 import { ProductGrid } from "@/components/site/ProductGrid";
 import { Container, PageHeader, SectionHeading } from "@/components/site/Section";
@@ -10,6 +11,7 @@ import { Markdown } from "@/components/ui/Markdown";
 import { toCard } from "@/lib/card";
 import { db } from "@/lib/db";
 import { getProducts } from "@/lib/queries";
+import { productSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -69,7 +71,9 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd data={productSchema(product)} />
       <PageHeader
+        breadcrumbLd
         title={product.name}
         text={product.summary}
         crumbs={[{ label: "Products", href: "/products" }, { label: product.category.name, href: `/products?category=${product.category.slug}` }, { label: product.name }]}

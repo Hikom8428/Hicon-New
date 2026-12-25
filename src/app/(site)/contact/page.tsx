@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { QuoteFormLoader } from "@/components/site/QuoteSection";
 import { Container, PageHeader } from "@/components/site/Section";
+import { localBusinessSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { telLink, whatsappLink } from "@/lib/whatsapp";
@@ -20,6 +22,7 @@ export default async function ContactPage() {
   ];
   return (
     <>
+      <JsonLd data={localBusinessSchema(s, s.heroImage)} />
       <PageHeader title="Contact Us" crumbs={[{ label: "Contact" }]} />
       <Container className="grid gap-10 lg:grid-cols-2">
         <div className="space-y-4">

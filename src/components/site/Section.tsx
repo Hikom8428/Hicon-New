@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbSchema, type Crumb } from "@/lib/schema";
 
 export function SectionHeading({ eyebrow, title, text, light = false }: { eyebrow: string; title: string; text?: string; light?: boolean }) {
   return (
@@ -11,9 +13,10 @@ export function SectionHeading({ eyebrow, title, text, light = false }: { eyebro
   );
 }
 
-export function PageHeader({ title, text, crumbs = [] }: { title: string; text?: string; crumbs?: { label: string; href?: string }[] }) {
+export function PageHeader({ title, text, crumbs = [], breadcrumbLd = false }: { title: string; text?: string; crumbs?: Crumb[]; breadcrumbLd?: boolean }) {
   return (
     <div className="bg-gradient-to-br from-primary to-neutral-dark text-white">
+      {breadcrumbLd && <JsonLd data={breadcrumbSchema(crumbs)} />}
       <div className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
         <nav aria-label="Breadcrumb" className="mb-3 text-xs text-slate-300">
           <Link href="/" className="hover:text-white">Home</Link>

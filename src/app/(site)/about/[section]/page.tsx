@@ -9,12 +9,13 @@ type Props = { params: Promise<{ section: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { section } = await params;
-  const meta = ABOUT_SECTIONS[section];
+  // hasOwn: a plain lookup would also match "constructor", "toString", etc.
+  const meta = Object.hasOwn(ABOUT_SECTIONS, section) ? ABOUT_SECTIONS[section] : undefined;
   return meta ? pageMeta({ title: meta.title, description: meta.description, path: `/about/${section}` }) : { title: "Not found" };
 }
 
 export default async function AboutSectionPage({ params }: Props) {
   const { section } = await params;
-  if (!ABOUT_SECTIONS[section] || section === "overview") notFound();
+  if (!Object.hasOwn(ABOUT_SECTIONS, section) || section === "overview") notFound();
   return <AboutView section={section} />;
 }

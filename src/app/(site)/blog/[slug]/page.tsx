@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Container, PageHeader } from "@/components/site/Section";
 import { Markdown } from "@/components/ui/Markdown";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { db } from "@/lib/db";
+import { blogPostingSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
+import { getSettings } from "@/lib/settings";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -23,9 +26,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostPage({ params }: Props) {
   const post = await load((await params).slug);
   if (!post) notFound();
+  const { companyName } = await getSettings();
+  const crumbs = [
+    { label: "Blog", href: "/blog" },
+    ...(post.category ? [{ label: post.category.name, href: `/blog?category=${post.category.slug}` }] : []),
+    { label: post.title },
+  ];
   return (
     <>
-      <PageHeader title={post.title} text={post.excerpt} crumbs={[{ label: "Blog", href: "/blog" }, { label: post.category?.name ?? "Article" }]} />
+      <JsonLd data={blogPostingSchema(post, companyName)} />
+      <PageHeader breadcrumbLd title={post.title} text={post.excerpt} crumbs={crumbs} />
       <Container className="!max-w-3xl">
         {post.publishedAt && <p className="mb-4 text-sm text-slate-500">Published {formatDate(post.publishedAt)}</p>}
         {post.thumbnail && <div className="relative mb-8 aspect-video overflow-hidden rounded-xl"><SmartImage src={post.thumbnail} alt="" priority sizes="(min-width: 768px) 736px, 100vw" /></div>}

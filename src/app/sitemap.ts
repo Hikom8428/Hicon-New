@@ -1,8 +1,39 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
-import { siteUrl } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+type Entry = MetadataRoute.Sitemap[number];
+type Frequency = NonNullable<Entry["changeFrequency"]>;
+
+// Filtered listings (?category=&industry=) are left out: they canonicalise to /products.
+const FIXED: [path: string, changeFrequency: Frequency, priority: number][] = [
+  ["/", "weekly", 1],
+  ["/products", "weekly", 0.9],
+  ["/industries", "monthly", 0.8],
+  ["/services", "monthly", 0.7],
+  ["/projects", "monthly", 0.7],
+  ["/quote", "yearly", 0.7],
+  ["/contact", "yearly", 0.7],
+  ["/blog", "weekly", 0.6],
+  ["/about", "yearly", 0.6],
+  ["/downloads", "monthly", 0.5],
+  ["/about/certifications", "yearly", 0.5],
+  ["/about/mission-vision", "yearly", 0.4],
+  ["/about/values", "yearly", 0.4],
+  ["/about/director-message", "yearly", 0.4],
+];
+
+const entry = (path: string, changeFrequency: Frequency, priority: number, lastModified?: Date): Entry => ({
+  url: absoluteUrl(path),
+  changeFrequency,
+  priority,
+  ...(lastModified && { lastModified }),
+});
+
+const latest = (rows: { updatedAt: Date }[]) =>
+  rows.length ? new Date(Math.max(...rows.map((r) => r.updatedAt.getTime()))) : undefined;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, industries, posts] = await Promise.all([
@@ -10,12 +41,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.industry.findMany({ where: { active: true }, select: { slug: true } }),
     db.blogPost.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
   ]);
-  const fixed = ["", "/about", "/about/mission-vision", "/about/values", "/about/director-message", "/about/certifications",
-    "/industries", "/products", "/services", "/projects", "/downloads", "/blog", "/quote", "/contact"];
+  // Only listings backed by timestamped rows get a lastModified.
+  const listingModified: Record<string, Date | undefined> = { "/products": latest(products), "/blog": latest(posts) };
   return [
-    ...fixed.map((path) => ({ url: `${siteUrl}${path}` })),
-    ...products.map((p) => ({ url: `${siteUrl}/products/${p.slug}`, lastModified: p.updatedAt })),
-    ...industries.map((i) => ({ url: `${siteUrl}/industries/${i.slug}` })),
-    ...posts.map((p) => ({ url: `${siteUrl}/blog/${p.slug}`, lastModified: p.updatedAt })),
+    ...FIXED.map(([path, frequency, priority]) => entry(path, frequency, priority, listingModified[path])),
+    ...products.map((p) => entry(`/products/${p.slug}`, "monthly", 0.8, p.updatedAt)),
+    ...industries.map((i) => entry(`/industries/${i.slug}`, "monthly", 0.8)),
+    ...posts.map((p) => entry(`/blog/${p.slug}`, "monthly", 0.6, p.updatedAt)),
   ];
 }
