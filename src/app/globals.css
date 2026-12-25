@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: 11 60 107;
+  --color-secondary: 47 93 138;
+  --color-accent: 232 99 28;
+  --color-neutral-dark: 26 31 38;
+  --color-background: 247 249 251;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { @apply bg-background font-sans text-neutral-dark antialiased; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-accent; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-60; }
+  /* Accent is darkened on buttons so white text keeps adequate contrast. */
+  .btn-accent { @apply btn bg-accent text-white shadow-sm hover:-translate-y-0.5 hover:brightness-90 hover:shadow-md; }
+  .btn-primary { @apply btn bg-primary text-white hover:-translate-y-0.5 hover:bg-secondary; }
+  .btn-outline { @apply btn border border-slate-300 bg-white text-neutral-dark hover:border-primary hover:text-primary; }
+  .btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50; }
+  .card { @apply rounded-xl border border-slate-200 bg-white shadow-sm; }
+  .card-hover { @apply transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-card; }
+  .label { @apply mb-1 block text-sm font-semibold text-slate-700; }
+  .input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-neutral-dark placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-slate-100 aria-[invalid=true]:border-red-500; }
+  .field-error { @apply mt-1 text-xs font-medium text-red-700; }
+  .footer-title { @apply mb-4 font-display text-lg font-semibold text-white; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}

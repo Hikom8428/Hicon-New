@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.postgres/
+.env
+.env*.local
+public/uploads/*
+!public/uploads/.gitkeep
+*.tsbuildinfo
+build_log.txt

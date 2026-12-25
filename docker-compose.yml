@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hicon
+      POSTGRES_PASSWORD: hicon_local_pw
+      POSTGRES_DB: hicon
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - hicon_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hicon -d hicon"]
+      interval: 5s
+      retries: 10
+volumes:
+  hicon_pg:

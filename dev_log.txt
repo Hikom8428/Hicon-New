@@ -1,0 +1,14 @@
+
+> hicon-website@1.0.0 dev
+> next dev
+
+   ▲ Next.js 15.5.31
+   - Local:        http://localhost:3000
+   - Network:      http://100.64.198.99:3000
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 1521ms
+ ○ Compiling / ...
+ ✓ Compiled / in 4.9s (1901 modules)
+ GET / 200 in 6087ms

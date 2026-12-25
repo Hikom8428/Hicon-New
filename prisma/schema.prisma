@@ -1,0 +1,330 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUOTED
+  CLOSED
+}
+
+enum FileType {
+  DATASHEET
+  BROCHURE
+  CAD
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum DownloadKind {
+  CATALOGUE
+  CERTIFICATE
+  TECHNICAL
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         Role      @default(EDITOR)
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model SiteSettings {
+  id               Int     @id @default(1)
+  companyName      String
+  tagline          String
+  logoUrl          String  @default("")
+  colorPrimary     String  @default("#0B3C6B")
+  colorSecondary   String  @default("#2F5D8A")
+  colorAccent      String  @default("#E8631C")
+  colorDark        String  @default("#1A1F26")
+  colorBackground  String  @default("#F7F9FB")
+  heroTitle        String
+  heroSubtitle     String
+  heroImage        String  @default("")
+  heroVideoUrl     String  @default("")
+  heroCta1Label    String
+  heroCta1Href     String
+  heroCta2Label    String
+  heroCta2Href     String
+  phone            String
+  landline         String  @default("")
+  whatsapp         String
+  email            String
+  address          String
+  mapEmbedUrl      String  @default("")
+  linkedinUrl      String  @default("")
+  facebookUrl      String  @default("")
+  youtubeUrl       String  @default("")
+  instagramUrl     String  @default("")
+  showStats        Boolean @default(true)
+  showIndustries   Boolean @default(true)
+  showCatalog      Boolean @default(true)
+  showWhy          Boolean @default(true)
+  showProjects     Boolean @default(true)
+  showClients      Boolean @default(true)
+  showTestimonials Boolean @default(true)
+  showQuoteForm    Boolean @default(true)
+  aboutOverview    String  @db.Text
+  mission          String  @db.Text
+  vision           String  @db.Text
+  companyValues    String  @db.Text
+  directorMessage  String  @db.Text
+}
+
+model Stat {
+  id     String  @id @default(cuid())
+  label  String
+  value  Int
+  suffix String  @default("")
+  order  Int     @default(0)
+  active Boolean @default(true)
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String    @default("")
+  order       Int       @default(0)
+  active      Boolean   @default(true)
+  products    Product[]
+}
+
+model Product {
+  id             String         @id @default(cuid())
+  name           String
+  slug           String         @unique
+  categoryId     String
+  category       Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  summary        String
+  description    String         @db.Text
+  badge          String         @default("")
+  tempRange      String         @default("")
+  thickness      String         @default("")
+  insulationCore String         @default("")
+  operation      String         @default("")
+  finish         String         @default("")
+  featured       Boolean        @default(false)
+  active         Boolean        @default(true)
+  order          Int            @default(0)
+  seoTitle       String         @default("")
+  seoDescription String         @default("")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  specs          ProductSpec[]
+  images         ProductImage[]
+  files          ProductFile[]
+  industries     Industry[]
+  leads          Lead[]
+
+  @@index([categoryId])
+}
+
+model ProductSpec {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label     String
+  value     String
+  order     Int     @default(0)
+
+  @@index([productId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String  @default("")
+  order     Int     @default(0)
+
+  @@index([productId])
+}
+
+model ProductFile {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type      FileType
+  label     String   @default("")
+  url       String
+  order     Int      @default(0)
+
+  @@index([productId])
+}
+
+model Industry {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  summary     String
+  description String    @db.Text
+  image       String    @default("")
+  order       Int       @default(0)
+  active      Boolean   @default(true)
+  products    Product[]
+  projects    Project[]
+  leads       Lead[]
+}
+
+model Service {
+  id          String  @id @default(cuid())
+  title       String
+  slug        String  @unique
+  summary     String
+  description String  @db.Text
+  order       Int     @default(0)
+  active      Boolean @default(true)
+}
+
+model Lead {
+  id           String     @id @default(cuid())
+  name         String
+  company      String     @default("")
+  phone        String
+  email        String     @default("")
+  city         String
+  message      String     @default("") @db.Text
+  industryId   String?
+  industry     Industry?  @relation(fields: [industryId], references: [id], onDelete: SetNull)
+  productId    String?
+  product      Product?   @relation(fields: [productId], references: [id], onDelete: SetNull)
+  categoryName String     @default("")
+  productType  String     @default("")
+  widthMm      Int?
+  heightMm     Int?
+  temperature  String     @default("")
+  status       LeadStatus @default(NEW)
+  notes        String     @default("") @db.Text
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Testimonial {
+  id          String  @id @default(cuid())
+  author      String
+  designation String  @default("")
+  company     String  @default("")
+  quote       String  @db.Text
+  order       Int     @default(0)
+  active      Boolean @default(true)
+}
+
+model Project {
+  id           String        @id @default(cuid())
+  title        String
+  slug         String        @unique
+  industryId   String?
+  industry     Industry?     @relation(fields: [industryId], references: [id], onDelete: SetNull)
+  client       String        @default("")
+  location     String        @default("")
+  year         String        @default("")
+  summary      String
+  problem      String        @default("") @db.Text
+  solution     String        @default("") @db.Text
+  outcome      String        @default("") @db.Text
+  image        String        @default("")
+  isCaseStudy  Boolean       @default(false)
+  illustrative Boolean       @default(false)
+  featured     Boolean       @default(false)
+  active       Boolean       @default(true)
+  order        Int           @default(0)
+  gallery      GalleryItem[]
+}
+
+model GalleryItem {
+  id        String    @id @default(cuid())
+  title     String
+  type      MediaType @default(IMAGE)
+  url       String
+  thumbnail String    @default("")
+  projectId String?
+  project   Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  order     Int       @default(0)
+  active    Boolean   @default(true)
+}
+
+model ClientLogo {
+  id      String  @id @default(cuid())
+  name    String
+  logoUrl String
+  website String  @default("")
+  order   Int     @default(0)
+  active  Boolean @default(true)
+}
+
+model Download {
+  id          String       @id @default(cuid())
+  title       String
+  description String       @default("")
+  kind        DownloadKind @default(TECHNICAL)
+  fileUrl     String       @default("")
+  isMaster    Boolean      @default(false)
+  order       Int          @default(0)
+  active      Boolean      @default(true)
+}
+
+model BlogCategory {
+  id    String     @id @default(cuid())
+  name  String
+  slug  String     @unique
+  order Int        @default(0)
+  posts BlogPost[]
+}
+
+model BlogPost {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  excerpt        String
+  content        String        @db.Text
+  thumbnail      String        @default("")
+  categoryId     String?
+  category       BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  status         PublishStatus @default(DRAFT)
+  publishedAt    DateTime?
+  seoTitle       String        @default("")
+  seoDescription String        @default("")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}

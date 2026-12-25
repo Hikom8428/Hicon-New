@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of a refrigerated truck body">
+<rect width="800" height="600" fill="#eaf1f8"/><rect y="470" width="800" height="130" fill="#d7dee5"/>
+<rect x="70" y="170" width="450" height="250" rx="10" fill="#fff" stroke="#0B3C6B" stroke-width="8"/>
+<g stroke="#cbd5e1" stroke-width="3"><path d="M160 175v240M250 175v240M340 175v240M430 175v240"/></g>
+<rect x="95" y="320" width="300" height="46" fill="#0B3C6B"/><text x="115" y="353" font-family="Arial" font-size="32" font-weight="700" fill="#fff">HICON REEFER</text>
+<rect x="470" y="120" width="70" height="50" rx="6" fill="#E8631C"/>
+<g stroke="#0B3C6B" stroke-width="5" stroke-linecap="round"><path d="M120 215v50M98 228l44 25M142 228l-44 25"/></g>
+<path d="M535 250h100l70 80v90H535z" fill="#E8631C"/><path d="M555 268h72l46 55H555z" fill="#dbeafe"/>
+<rect x="60" y="420" width="660" height="24" fill="#1A1F26"/>
+<g fill="#1A1F26"><circle cx="170" cy="455" r="48"/><circle cx="285" cy="455" r="48"/><circle cx="640" cy="455" r="48"/></g>
+<g fill="#cbd5e1"><circle cx="170" cy="455" r="18"/><circle cx="285" cy="455" r="18"/><circle cx="640" cy="455" r="18"/></g>
+</svg>
