@@ -29,7 +29,7 @@ export default async function BlogPostPage({ params }: Props) {
   const { companyName } = await getSettings();
   const crumbs = [
     { label: "Blog", href: "/blog" },
-    ...(post.category ? [{ label: post.category.name, href: `/blog?category=${post.category.slug}` }] : []),
+    ...(post.category ? [{ label: post.category.name, href: `/blog/category/${post.category.slug}` }] : []),
     { label: post.title },
   ];
   return (

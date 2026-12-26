@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { COMPARISONS } from "../src/lib/comparisons";
 import { countAt } from "../src/lib/countup";
 import { toCsv } from "../src/lib/csv";
+import { CATEGORY_COPY } from "../src/lib/locations";
+import { buildProductFaqs, FAQ_RULES } from "../src/lib/product-faq";
 import { blogPostingSchema, productSchema } from "../src/lib/schema";
 import { cleanPath } from "../src/lib/seo";
 import { leadSchema } from "../src/lib/lead-schema";
@@ -62,4 +65,14 @@ test("SEO: canonical paths are clean and schema omits missing data", () => {
   const post = blogPostingSchema({ slug: "p", title: "P", excerpt: "E", thumbnail: "", publishedAt: null, updatedAt: new Date(0) }, "Co");
   assert.equal("datePublished" in post, false);
   assert.equal("image" in post, false);
+});
+
+test("product FAQs come only from filled fields", () => {
+  assert.deepEqual(Object.keys(FAQ_RULES), Object.keys(CATEGORY_COPY));
+  for (const c of COMPARISONS) assert.ok(c.categorySlug in CATEGORY_COPY);
+  const empty = { name: "A", tempRange: "", thickness: "", insulationCore: "", operation: "", finish: "", specs: [] };
+  assert.deepEqual(buildProductFaqs(empty, { slug: "docking" }), []);
+  assert.deepEqual(buildProductFaqs({ ...empty, finish: "Steel" }, { slug: "unknown" }), []);
+  const one = buildProductFaqs({ ...empty, specs: [{ label: "Types", value: "Cushion" }] }, { slug: "docking" });
+  assert.deepEqual(one.map((f) => f.answer), ["Types listed for A: Cushion."]);
 });

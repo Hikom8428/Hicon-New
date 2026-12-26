@@ -4,6 +4,7 @@ import { ProductGrid } from "@/components/site/ProductGrid";
 import { Container, PageHeader } from "@/components/site/Section";
 import { toCard } from "@/lib/card";
 import { CITIES } from "@/lib/cities";
+import { compareLinks } from "@/lib/comparisons";
 import { CATEGORY_COPY, locationPath } from "@/lib/locations";
 import { getCategoriesWithProducts, getIndustries, getProducts } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,8 @@ export async function ProductsListing({ category, industry }: { category?: strin
       })),
     );
 
+  const comparisons = compareLinks(activeCategory?.slug);
+
   return (
     <>
       <PageHeader
@@ -58,6 +61,11 @@ export async function ProductsListing({ category, industry }: { category?: strin
           <ProductGrid key={`${category}-${industry}`} products={products.map(toCard)} eager={3} />
         ) : (
           <p className="card p-8 text-center text-slate-600">No products match these filters. <Link href="/products" className="font-semibold text-primary underline">Clear filters</Link></p>
+        )}
+        {comparisons.length > 0 && (
+          <div className="mt-12 border-t border-slate-200 pt-8">
+            <LocationLinks title="Compare options" links={comparisons} />
+          </div>
         )}
         {locationLinks.length > 0 && (
           <div className="mt-12 border-t border-slate-200 pt-8">

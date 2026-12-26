@@ -5,13 +5,16 @@ import { cache } from "react";
 import { FileDown } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ProductGallery } from "@/components/site/ProductGallery";
+import { LocationLinks } from "@/components/site/LocationLinks";
 import { ProductGrid } from "@/components/site/ProductGrid";
 import { Container, PageHeader, SectionHeading } from "@/components/site/Section";
 import { Markdown } from "@/components/ui/Markdown";
 import { toCard } from "@/lib/card";
+import { compareLinks } from "@/lib/comparisons";
 import { db } from "@/lib/db";
+import { buildProductFaqs } from "@/lib/product-faq";
 import { getProducts } from "@/lib/queries";
-import { productSchema } from "@/lib/schema";
+import { faqPageSchema, productSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -68,10 +71,13 @@ export default async function ProductPage({ params }: Props) {
     related = [...related, ...more];
   }
   const quoteHref = `/quote?product=${product.slug}`;
+  const faqs = buildProductFaqs(product, product.category);
+  const comparisons = compareLinks(product.category.slug);
 
   return (
     <>
       <JsonLd data={productSchema(product)} />
+      {faqs.length > 0 && <JsonLd data={faqPageSchema(faqs)} />}
       <PageHeader
         breadcrumbLd
         title={product.name}
@@ -129,6 +135,24 @@ export default async function ProductPage({ params }: Props) {
                 <Link key={i.id} href={`/industries/${i.slug}`} className="mr-2 inline-block rounded-full border border-slate-300 px-3 py-1 hover:border-primary hover:text-primary">{i.name}</Link>
               ))}
             </p>
+          )}
+          {faqs.length > 0 && (
+            <div className="mt-10 max-w-3xl">
+              <h2 className="font-display text-2xl font-bold">Frequently asked questions</h2>
+              <dl className="mt-3 divide-y divide-slate-100">
+                {faqs.map((f) => (
+                  <div key={f.question} className="py-3">
+                    <dt className="font-semibold">{f.question}</dt>
+                    <dd className="mt-1 text-sm text-slate-600">{f.answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+          {comparisons.length > 0 && (
+            <div className="mt-10">
+              <LocationLinks title="Compare options" links={comparisons} />
+            </div>
           )}
         </Container>
       </section>

@@ -125,3 +125,15 @@ export function breadcrumbSchema(crumbs: Crumb[]) {
     })),
   };
 }
+
+export function faqPageSchema(faqs: { question: string; answer: string }[]) {
+  return {
+    "@context": CONTEXT,
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  };
+}
