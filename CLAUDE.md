@@ -13,6 +13,7 @@ Admin login: `admin@hicon.co.in` / `Hicon@Admin2026` (CHANGE before any real dep
 - **Phase B — Technical SEO** (commit `0fac70f`): JSON-LD schemas — `Organization` (all pages), `LocalBusiness` (/contact), `Product` w/ key specs (23 product pages), `BreadcrumbList` (products/industries/blog), `BlogPosting` (3 posts). Canonical URLs strip query/trailing-slash. Sitemap has priority/changeFrequency/lastModified. Fixed soft-404s (e.g. `/about/constructor` was returning 200, now 404s properly). Twitter card tags confirmed present.
 - **Phase C — Programmatic City/Location Pages** (commit `9652064`): 48 pages (6 product categories × 8 metros: Mumbai, Delhi NCR, Bangalore, Chennai, Hyderabad, Pune, Kolkata, Ahmedabad) at `/{category-slug}-in-{city-slug}` e.g. `/insulated-panels-in-mumbai`. Unique copy per page (`src/lib/cities.ts` city industrial/climate facts + `src/lib/locations.ts` per-category copy) to avoid thin/doorway content — no fabricated project counts or local offices. ISR 1hr, real 404 for bad combos, all 48 in sitemap, cross-linked from `/products` + `LocationLinks` component so nothing's orphaned. Verified: tsc clean, build succeeds (48 prerendered routes), sample routes 200 w/ distinct titles/copy, bad combos 404.
   - Deferred (not in scope): Industry×City combos, Tier-2 cities, real per-city case studies. A new Admin category needs copy added to `CATEGORY_COPY` in `locations.ts` or it won't get city pages (by design, avoids auto-thin-content).
+- **Phase D — Content Infrastructure** (commit `36cb830`): FAQ section + `FAQPage` schema on all 23 product pages, content generated only from each product's own DB fields (`src/lib/product-faq.ts`) — no fabricated lead times/warranty/pricing. Blog category pages got dedicated crawlable routes (`/blog/category/[slug]`, old `?category=` 308-redirects there, added to sitemap). 4 static comparison pages (`/compare/[slug]`: PU vs PIR, PUF vs Rockwool, sliding vs hinged doors, manual vs automatic sliding doors) with generic industry-standard facts only, no Hicon-specific claims, linked from product listing/detail pages. Blog byline intentionally unchanged (Organization stays schema.org author, per user decision). No new Tag model (categories only, per user decision). Verified: tsc clean, build succeeds, 7/7 tests pass, live-tested FAQPage schema + blog category/compare 200s and 404s, sitemap has all new URLs.
 
 ### How to run locally
 ```
@@ -28,12 +29,7 @@ Demo tunnel (if still active): check `cloudflared.log` or re-run:
 
 User's instruction: "pehle wise one by one complete karo" — do NOT skip ahead or parallelize; finish one phase, verify (tsc + build + site crawl), commit, THEN start the next.
 
-### Phase D — Content Infrastructure (next up)
-- FAQ data model + `FAQPage` schema (flagged as missing in Phase B) — add FAQ section per product with schema markup.
-- Blog: category pages, tag pages, author schema (posts currently have no byline — decide with user whether to add real author names).
-- Comparison pages template (e.g. "PU vs PIR Panel") for high-intent search traffic.
-
-### Phase E — Trust & Conversion Signals
+### Phase E — Trust & Conversion Signals (next up)
 - AggregateRating/Review schema — ONLY once real testimonials/reviews exist (do not fabricate ratings).
 - Mobile-first real-device audit.
 - ISO cert display with schema markup (once real certs uploaded via Admin).
