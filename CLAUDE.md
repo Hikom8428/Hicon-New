@@ -14,6 +14,8 @@ Admin login: `admin@hicon.co.in` / `Hicon@Admin2026` (CHANGE before any real dep
 - **Phase C — Programmatic City/Location Pages** (commit `9652064`): 48 pages (6 product categories × 8 metros: Mumbai, Delhi NCR, Bangalore, Chennai, Hyderabad, Pune, Kolkata, Ahmedabad) at `/{category-slug}-in-{city-slug}` e.g. `/insulated-panels-in-mumbai`. Unique copy per page (`src/lib/cities.ts` city industrial/climate facts + `src/lib/locations.ts` per-category copy) to avoid thin/doorway content — no fabricated project counts or local offices. ISR 1hr, real 404 for bad combos, all 48 in sitemap, cross-linked from `/products` + `LocationLinks` component so nothing's orphaned. Verified: tsc clean, build succeeds (48 prerendered routes), sample routes 200 w/ distinct titles/copy, bad combos 404.
   - Deferred (not in scope): Industry×City combos, Tier-2 cities, real per-city case studies. A new Admin category needs copy added to `CATEGORY_COPY` in `locations.ts` or it won't get city pages (by design, avoids auto-thin-content).
 - **Phase D — Content Infrastructure** (commit `36cb830`): FAQ section + `FAQPage` schema on all 23 product pages, content generated only from each product's own DB fields (`src/lib/product-faq.ts`) — no fabricated lead times/warranty/pricing. Blog category pages got dedicated crawlable routes (`/blog/category/[slug]`, old `?category=` 308-redirects there, added to sitemap). 4 static comparison pages (`/compare/[slug]`: PU vs PIR, PUF vs Rockwool, sliding vs hinged doors, manual vs automatic sliding doors) with generic industry-standard facts only, no Hicon-specific claims, linked from product listing/detail pages. Blog byline intentionally unchanged (Organization stays schema.org author, per user decision). No new Tag model (categories only, per user decision). Verified: tsc clean, build succeeds, 7/7 tests pass, live-tested FAQPage schema + blog category/compare 200s and 404s, sitemap has all new URLs.
+- **Phase E — Trust & Conversion Signals, safe subset only** (commit `ddf49f8`): added optional `Testimonial.rating` (Int 1-5, nullable, no backfill — migration `20261226000000_add_testimonial_rating`). Star display + `Review`/`AggregateRating` JSON-LD on homepage render ONLY when a testimonial has a real admin-entered rating — verified zero new JSON-LD in the live homepage HTML today since no ratings exist yet. Caught and fixed 2 real bugs found during the mobile browser audit: compare pages were 404ing after any admin save (Phase D `dynamicParams` bug), and the compare-page table's second column was hidden on mobile. Mobile tap targets under 40px on the new Phase C/D components (location/compare/blog-category chips) bumped to 40px+; pre-existing chip/button components elsewhere (`/products` filters, product card "View Specs", "Used in" chips) are flagged as notes in `verify-browser.mjs` output, intentionally NOT touched (out of scope, pre-existing).
+  - Explicitly skipped (no real data exists): ISO cert schema markup, any actual review/rating content, standalone reviews page, mobile real-device lab testing (browser emulation only). Note: self-hosted Organization reviews are not Google rich-result eligible regardless — schema is valid but won't produce search stars.
 
 ### How to run locally
 ```
@@ -29,13 +31,13 @@ Demo tunnel (if still active): check `cloudflared.log` or re-run:
 
 User's instruction: "pehle wise one by one complete karo" — do NOT skip ahead or parallelize; finish one phase, verify (tsc + build + site crawl), commit, THEN start the next.
 
-### Phase E — Trust & Conversion Signals (next up)
-- AggregateRating/Review schema — ONLY once real testimonials/reviews exist (do not fabricate ratings).
-- Mobile-first real-device audit.
-- ISO cert display with schema markup (once real certs uploaded via Admin).
-- Reviews/ratings UI component.
+### Phase E — Trust & Conversion Signals (remainder — blocked on real data, not "next up")
+- AggregateRating/Review schema infra is DONE (commit `ddf49f8`) — this now just needs the user to actually enter real testimonial star ratings via Admin whenever available; nothing left to build.
+- ISO cert display with schema markup — still blocked on real certs being uploaded via Admin. Do not build against placeholder data.
+- Mobile-first audit done via browser emulation (commit `ddf49f8`); a REAL physical-device pass is still open if the user wants it before launch.
+- Standalone reviews/ratings UI (beyond the star display already added) — not started, low priority, revisit only if user asks.
 
-### Phase F — Monitoring & Launch Prep
+### Phase F — Monitoring & Launch Prep (next up)
 - Google Search Console + Bing Webmaster verification tags.
 - Core Web Vitals monitoring (Vercel Analytics or PageSpeed API) once deployed.
 - Run actual Lighthouse / Google Rich Results Test once live on a real domain (can't validate meaningfully against localhost).
