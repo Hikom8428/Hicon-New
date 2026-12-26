@@ -11,6 +11,8 @@ Admin login: `admin@hicon.co.in` / `Hicon@Admin2026` (CHANGE before any real dep
 - **Initial build** (commit `2fd3e2f`): full public site (homepage, 23 products/6 categories, 5 industry pages, about/services/projects/downloads/blog, quote form + WhatsApp deep link) + admin CMS (leads CRM w/ CSV export, full CRUD for all content types, uploads, site settings, Admin/Editor/Viewer roles). Zero TS errors, clean production build, verified live.
 - **Phase A — Core Web Vitals** (commit `d16b336`): priority/sizes on above-fold images, next/font confirmed already optimal, code-splitting (Framer Motion, admin markdown, zod validation) via dynamic imports, ISR (1hr revalidate) on `/products`, `/products/[slug]`, `/industries/[slug]`, AVIF/WebP + compress in next.config. Result: homepage first-load JS 192kB → 128kB (33% reduction).
 - **Phase B — Technical SEO** (commit `0fac70f`): JSON-LD schemas — `Organization` (all pages), `LocalBusiness` (/contact), `Product` w/ key specs (23 product pages), `BreadcrumbList` (products/industries/blog), `BlogPosting` (3 posts). Canonical URLs strip query/trailing-slash. Sitemap has priority/changeFrequency/lastModified. Fixed soft-404s (e.g. `/about/constructor` was returning 200, now 404s properly). Twitter card tags confirmed present.
+- **Phase C — Programmatic City/Location Pages** (commit `9652064`): 48 pages (6 product categories × 8 metros: Mumbai, Delhi NCR, Bangalore, Chennai, Hyderabad, Pune, Kolkata, Ahmedabad) at `/{category-slug}-in-{city-slug}` e.g. `/insulated-panels-in-mumbai`. Unique copy per page (`src/lib/cities.ts` city industrial/climate facts + `src/lib/locations.ts` per-category copy) to avoid thin/doorway content — no fabricated project counts or local offices. ISR 1hr, real 404 for bad combos, all 48 in sitemap, cross-linked from `/products` + `LocationLinks` component so nothing's orphaned. Verified: tsc clean, build succeeds (48 prerendered routes), sample routes 200 w/ distinct titles/copy, bad combos 404.
+  - Deferred (not in scope): Industry×City combos, Tier-2 cities, real per-city case studies. A new Admin category needs copy added to `CATEGORY_COPY` in `locations.ts` or it won't get city pages (by design, avoids auto-thin-content).
 
 ### How to run locally
 ```
@@ -26,15 +28,7 @@ Demo tunnel (if still active): check `cloudflared.log` or re-run:
 
 User's instruction: "pehle wise one by one complete karo" — do NOT skip ahead or parallelize; finish one phase, verify (tsc + build + site crawl), commit, THEN start the next.
 
-### Phase C — Programmatic City/Location Pages (next up, highest SEO impact for "India #1" goal)
-Goal: capture local search intent across India (e.g. "insulated doors in Mumbai", "cold room doors Delhi", "clean room doors Hyderabad").
-- Design a `CityPage` or reuse Industry/Product data model — generate pages like `/insulated-doors-in-mumbai`, `/cold-room-doors-delhi`, combining a product category + city.
-- Also consider Industry+City combos (e.g. "Pharma Clean Rooms in Hyderabad") if scope allows.
-- Needs: list of target cities (ask user which cities matter most — likely metros + Tier-2 where Hicon has done projects), on-page content template (not thin/duplicate — vary copy per city using real service-area facts, not fabricated local office addresses unless Admin provides them).
-- Each city page needs its own canonical, OG tags, breadcrumb, and should appear in sitemap.
-- Caution: Google penalizes thin/duplicate "doorway pages" — must have genuinely differentiated content per city (which cities Hicon serves, relevant case studies if any, local contact routing) not just city-name find/replace.
-
-### Phase D — Content Infrastructure
+### Phase D — Content Infrastructure (next up)
 - FAQ data model + `FAQPage` schema (flagged as missing in Phase B) — add FAQ section per product with schema markup.
 - Blog: category pages, tag pages, author schema (posts currently have no byline — decide with user whether to add real author names).
 - Comparison pages template (e.g. "PU vs PIR Panel") for high-intent search traffic.
