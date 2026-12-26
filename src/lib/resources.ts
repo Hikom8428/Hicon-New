@@ -12,6 +12,9 @@ export interface Field {
   label: string;
   type: FieldType;
   required?: boolean;
+  /** Lower bound for numbers. */
+  min?: number;
+  /** Longest text, or largest number. */
   max?: number;
   help?: string;
   options?: string[];
@@ -151,6 +154,7 @@ export const RESOURCES = {
       { name: "designation", label: "Designation", type: "text", max: 100 },
       { name: "company", label: "Company", type: "text", max: 150 },
       { name: "quote", label: "Quote", type: "textarea", required: true, max: 1000 },
+      { name: "rating", label: "Rating (1-5 stars, optional)", type: "number", min: 1, max: 5, help: "Optional. Enter only a rating this customer actually gave; otherwise leave blank." },
       active,
     ],
   },

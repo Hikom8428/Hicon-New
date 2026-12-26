@@ -246,6 +246,7 @@ model Testimonial {
   designation String  @default("")
   company     String  @default("")
   quote       String  @db.Text
+  rating      Int? // 1-5, only when the customer actually gave one
   order       Int     @default(0)
   active      Boolean @default(true)
 }

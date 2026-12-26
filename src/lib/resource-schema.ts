@@ -11,7 +11,11 @@ function fieldSchema(field: Field): z.ZodTypeAny {
   };
   switch (field.type) {
     case "boolean": return z.boolean();
-    case "number": return z.coerce.number().int().min(0).max(100_000_000);
+    case "number": {
+      const num = z.coerce.number().int().min(field.min ?? 0).max(field.max ?? 100_000_000);
+      // A blank optional number stays empty; coercion alone would turn it into 0.
+      return field.required ? num : z.preprocess((v) => (v === "" || v == null ? null : v), num.nullable());
+    }
     case "select": return z.enum(field.options as [string, ...string[]]);
     case "relation": return field.required ? z.string().min(1, "Choose an option").max(40) : z.string().max(40);
     case "multirelation": return z.array(z.string().max(40)).max(500);

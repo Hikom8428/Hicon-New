@@ -5,7 +5,7 @@ import { countAt } from "../src/lib/countup";
 import { toCsv } from "../src/lib/csv";
 import { CATEGORY_COPY } from "../src/lib/locations";
 import { buildProductFaqs, FAQ_RULES } from "../src/lib/product-faq";
-import { blogPostingSchema, productSchema } from "../src/lib/schema";
+import { aggregateRatingSchema, blogPostingSchema, productSchema, reviewSchema, testimonialRatingSchemas } from "../src/lib/schema";
 import { cleanPath } from "../src/lib/seo";
 import { leadSchema } from "../src/lib/lead-schema";
 import { parseResource } from "../src/lib/resource-schema";
@@ -75,4 +75,30 @@ test("product FAQs come only from filled fields", () => {
   assert.deepEqual(buildProductFaqs({ ...empty, finish: "Steel" }, { slug: "unknown" }), []);
   const one = buildProductFaqs({ ...empty, specs: [{ label: "Types", value: "Cushion" }] }, { slug: "docking" });
   assert.deepEqual(one.map((f) => f.answer), ["Types listed for A: Cushion."]);
+});
+
+test("ratings: no schema until a real rating exists", () => {
+  const unrated = { author: "A", quote: "Q", rating: null };
+  assert.deepEqual(testimonialRatingSchemas([], "Co"), []);
+  assert.deepEqual(testimonialRatingSchemas([unrated, unrated], "Co"), []);
+
+  const mixed = testimonialRatingSchemas([unrated, { author: "B", quote: "Good", rating: 4 }, { author: "C", quote: "Great", rating: 5 }], "Co");
+  assert.deepEqual(mixed.map((n) => n["@type"]), ["Review", "Review", "Organization"]);
+
+  assert.deepEqual(aggregateRatingSchema([5, 4, 4]), { "@type": "AggregateRating", ratingValue: 4.3, reviewCount: 3, bestRating: 5, worstRating: 1 });
+  const review = reviewSchema({ author: "B", quote: "Good", rating: 4 });
+  assert.equal(review.author.name, "B");
+  assert.equal(review.reviewBody, "Good");
+  assert.equal(review.reviewRating.ratingValue, 4);
+});
+
+test("CMS input: testimonial rating is optional and limited to 1-5", () => {
+  const base = { author: "A", designation: "", company: "", quote: "Q", active: true };
+  const parse = (rating: unknown) => parseResource(RESOURCES.testimonials, { ...base, rating }).rating;
+  assert.equal(parse(""), null);
+  assert.equal(parse(null), null);
+  assert.equal(parse(undefined), null);
+  assert.equal(parse("4"), 4);
+  for (const bad of [0, 6, 4.5, "x"]) assert.throws(() => parse(bad));
+  assert.deepEqual(parseResource(RESOURCES.testimonials, { active: false }, true), { active: false });
 });

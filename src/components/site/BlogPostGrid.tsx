@@ -6,7 +6,7 @@ import { cn, formatDate } from "@/lib/utils";
 type Post = Prisma.BlogPostGetPayload<{ include: { category: true } }>;
 
 export function BlogCategoryChips({ categories, active }: { categories: { id: string; name: string; slug: string }[]; active?: string }) {
-  const chip = (on: boolean) => cn("rounded-full border px-3 py-1.5 text-sm font-semibold", on ? "border-primary bg-primary text-white" : "border-slate-300 bg-white hover:border-primary");
+  const chip = (on: boolean) => cn("rounded-full border px-3 py-2.5 text-sm font-semibold sm:py-1.5", on ? "border-primary bg-primary text-white" : "border-slate-300 bg-white hover:border-primary");
   return (
     <div className="mb-8 flex flex-wrap gap-2">
       <Link href="/blog" className={chip(!active)}>All</Link>

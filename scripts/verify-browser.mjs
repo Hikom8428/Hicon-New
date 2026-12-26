@@ -152,15 +152,32 @@ console.log("  ok  admin UI: login redirect, lead status/delete, product create 
 
 // 5. Mobile.
 const phone = await open({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
-for (const path of ["/", "/products/puf-panels", "/quote", "/blog/choosing-puf-panel-thickness"]) {
-  await phone.goto(BASE + path, { waitUntil: "networkidle" });
+const small = [];
+for (const path of [
+  "/", "/products/puf-panels", "/quote", "/blog/choosing-puf-panel-thickness",
+  "/products", "/insulated-panels-in-mumbai", "/blog/category/cold-chain", "/compare/pu-vs-pir-panels", "/compare/puf-vs-rockwool-panels",
+  "/compare/sliding-vs-hinged-cold-room-doors", "/compare/manual-vs-automatic-sliding-doors",
+]) {
+  const response = await phone.goto(BASE + path, { waitUntil: "networkidle" });
+  assert.equal(response.status(), 200, `status of ${path}`);
   await scrollThrough(phone);
   const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(overflow <= 1, `horizontal overflow ${overflow}px on ${path}`);
+  if (path.startsWith("/compare/")) {
+    const hidden = await phone.$eval("main table", (t) => t.parentElement.scrollWidth - t.parentElement.clientWidth);
+    assert.ok(hidden <= 1, `${hidden}px of the comparison table is hidden on ${path}`);
+  }
+  if (path === "/products/puf-panels") await phone.getByRole("heading", { name: "Frequently asked questions" }).waitFor();
+  // Tap height of the chips and buttons in the page body. Reported, not failed.
+  const short = await phone.$$eval("main nav[aria-label] li a, main a.btn, main a.btn-accent, main a.btn-outline, main a.rounded-full", (els) =>
+    els.map((e) => ({ text: e.textContent.trim(), height: Math.round(e.getBoundingClientRect().height) })).filter((e) => e.height > 0 && e.height < 40));
+  for (const s of short) small.push(`${path}: "${s.text}" ${s.height}px`);
+  await shot(phone, `mobile${path.replace(/\W+/g, "-").replace(/-$/, "")}`, true);
 }
+if (small.length) console.log(`  note  tap targets under 40px:\n        ${small.join("\n        ")}`);
 await phone.goto(BASE);
 await phone.waitForLoadState("networkidle");
-await shot(phone, "mobile-home");
+await shot(phone, "mobile-home-top");
 await phone.getByRole("button", { name: "Toggle menu" }).click();
 await shot(phone, "mobile-menu");
 console.log("  ok  mobile: no horizontal overflow, menu opens");

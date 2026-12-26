@@ -113,7 +113,7 @@ function FieldInput({ field, value, onChange, options, error }: {
       );
       break;
     case "number":
-      control = <input id={id} type="number" min={0} className="input" value={text} required={field.required} onChange={(e) => onChange(e.target.value)} />;
+      control = <input id={id} type="number" min={field.min ?? 0} max={field.max} className="input" value={text} required={field.required} onChange={(e) => onChange(e.target.value)} />;
       break;
     case "select":
       control = (

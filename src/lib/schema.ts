@@ -112,6 +112,45 @@ export function blogPostingSchema(
   };
 }
 
+export function reviewSchema(t: { author: string; quote: string; rating: number }) {
+  return {
+    "@context": CONTEXT,
+    "@type": "Review",
+    itemReviewed: { "@type": "Organization", "@id": organizationId() },
+    author: { "@type": "Person", name: t.author },
+    reviewBody: t.quote,
+    reviewRating: { "@type": "Rating", ratingValue: t.rating, bestRating: 5, worstRating: 1 },
+  };
+}
+
+/** `ratings` must be non-empty and hold only real ratings. */
+export function aggregateRatingSchema(ratings: number[]) {
+  const average = ratings.reduce((sum, r) => sum + r, 0) / ratings.length;
+  return {
+    "@type": "AggregateRating",
+    ratingValue: Math.round(average * 10) / 10,
+    reviewCount: ratings.length,
+    bestRating: 5,
+    worstRating: 1,
+  };
+}
+
+/** Review nodes plus the company's average, or nothing at all while no testimonial is rated. */
+export function testimonialRatingSchemas(testimonials: { author: string; quote: string; rating: number | null }[], companyName: string) {
+  const rated = testimonials.filter((t): t is typeof t & { rating: number } => t.rating != null);
+  if (rated.length === 0) return [];
+  return [
+    ...rated.map(reviewSchema),
+    {
+      "@context": CONTEXT,
+      "@type": "Organization",
+      "@id": organizationId(),
+      name: companyName,
+      aggregateRating: aggregateRatingSchema(rated.map((t) => t.rating)),
+    },
+  ];
+}
+
 /** Same crumbs as the visible trail; "Home" is prepended and the current page may omit href. */
 export function breadcrumbSchema(crumbs: Crumb[]) {
   return {

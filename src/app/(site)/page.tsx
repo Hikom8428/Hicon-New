@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, Download } from "lucide-react";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { CaseStudyCard } from "@/components/site/CaseStudy";
 import { CatalogTabs } from "@/components/site/CatalogTabs";
 import { CountUp } from "@/components/site/CountUp";
 import { IndustryCards } from "@/components/site/IndustryCards";
 import { QuoteFormLoader } from "@/components/site/QuoteSection";
 import { Container, SectionHeading } from "@/components/site/Section";
+import { StarRating } from "@/components/site/StarRating";
 import { WhyHicon } from "@/components/site/WhyHicon";
 import { Reveal } from "@/components/ui/Reveal";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { toCard } from "@/lib/card";
 import { db } from "@/lib/db";
 import { getCategoriesWithProducts, getIndustries, getMasterCatalogue, getProducts } from "@/lib/queries";
+import { testimonialRatingSchemas } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 
@@ -49,8 +52,12 @@ export default async function HomePage() {
   // Repeat short logo lists so the marquee fills the row; -50% translation then loops seamlessly.
   const half = clients.length ? Array.from({ length: Math.ceil(8 / clients.length) }, () => clients).flat() : [];
 
+  // Review markup may only describe ratings the visitor can see on this page.
+  const ratingSchemas = s.showTestimonials ? testimonialRatingSchemas(testimonials, s.companyName) : [];
+
   return (
     <>
+      {ratingSchemas.map((data, i) => <JsonLd key={i} data={data} />)}
       <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-neutral-dark text-white">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 lg:grid-cols-2 lg:py-24">
           <div className="animate-rise">
@@ -155,6 +162,7 @@ export default async function HomePage() {
             {testimonials.map((t) => (
               <Reveal key={t.id}>
                 <figure className="card h-full p-6">
+                  {t.rating != null && <StarRating rating={t.rating} />}
                   <blockquote className="text-slate-700">“{t.quote}”</blockquote>
                   <figcaption className="mt-4 text-sm">
                     <span className="block font-bold">{t.author}</span>

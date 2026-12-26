@@ -10,7 +10,7 @@ import { pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+// Unknown slugs 404 via notFound(). `dynamicParams = false` would make these pages 404 after any CMS save revalidates them.
 export const generateStaticParams = () => COMPARISONS.map((c) => ({ slug: c.slug }));
 
 const find = (slug: string) => COMPARISONS.find((c) => c.slug === slug);
@@ -34,19 +34,19 @@ export default async function ComparePage({ params }: Props) {
       <Container className="!max-w-4xl">
         <p className="text-lg text-neutral-dark">{page.intro}</p>
         <div className="card mt-8 overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-sm">
+          <table className="w-full break-words text-xs sm:min-w-[36rem] sm:text-sm">
             <thead className="bg-background">
               <tr>
-                <th scope="col" className="w-1/5 px-4 py-3 text-left"><span className="sr-only">Aspect</span></th>
-                {page.options.map((o) => <th key={o} scope="col" className="w-2/5 px-4 py-3 text-left font-display text-lg">{o}</th>)}
+                <th scope="col" className="w-1/5 px-2 sm:px-4 py-3 text-left"><span className="sr-only">Aspect</span></th>
+                {page.options.map((o) => <th key={o} scope="col" className="w-2/5 px-2 py-3 text-left font-display text-sm sm:px-4 sm:text-lg">{o}</th>)}
               </tr>
             </thead>
             <tbody>
               {page.rows.map(([aspect, first, second]) => (
                 <tr key={aspect} className="border-t border-slate-100 align-top">
-                  <th scope="row" className="px-4 py-3 text-left font-semibold text-slate-600">{aspect}</th>
-                  <td className="px-4 py-3">{first}</td>
-                  <td className="px-4 py-3">{second}</td>
+                  <th scope="row" className="px-2 py-3 sm:px-4 text-left font-semibold text-slate-600">{aspect}</th>
+                  <td className="px-2 py-3 sm:px-4">{first}</td>
+                  <td className="px-2 py-3 sm:px-4">{second}</td>
                 </tr>
               ))}
             </tbody>
