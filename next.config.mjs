@@ -5,6 +5,9 @@ const filter = (key) => ({ type: "query", key, value: `(?<${key}>[a-z0-9-]+)` })
 const nextConfig = {
   poweredByHeader: false,
   compress: true,
+  // Shared hosting's MySQL plan caps concurrent connections; one build worker at a
+  // time keeps static-generation (which hits the DB) from opening dozens of pools.
+  experimental: { cpus: 1 },
   // No remotePatterns: external image URLs can be on any host, and SmartImage serves them directly.
   images: { formats: ["image/avif", "image/webp"] },
   async rewrites() {
