@@ -8,7 +8,7 @@ export function leadWhere(q?: string, status?: string): Prisma.LeadWhereInput {
   const where: Prisma.LeadWhereInput = {};
   if (status && LEAD_STATUSES.includes(status as LeadStatus)) where.status = status as LeadStatus;
   if (q?.trim()) {
-    const contains = { contains: q.trim(), mode: "insensitive" as const };
+    const contains = { contains: q.trim() }; // MySQL *_ci collation is already case-insensitive
     where.OR = [
       { name: contains }, { company: contains }, { phone: contains }, { email: contains }, { city: contains },
       { productType: contains }, { categoryName: contains }, { industry: { name: contains } },

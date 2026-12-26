@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -44,9 +44,9 @@ enum PublishStatus {
 
 model AdminUser {
   id           String    @id @default(cuid())
-  email        String    @unique
-  name         String
-  passwordHash String
+  email        String    @unique @db.VarChar(191)
+  name         String @db.VarChar(191)
+  passwordHash String @db.VarChar(100)
   role         Role      @default(EDITOR)
   active       Boolean   @default(true)
   createdAt    DateTime  @default(now())
@@ -66,32 +66,32 @@ model Session {
 
 model SiteSettings {
   id               Int     @id @default(1)
-  companyName      String
-  tagline          String
-  logoUrl          String  @default("")
-  colorPrimary     String  @default("#0B3C6B")
-  colorSecondary   String  @default("#2F5D8A")
-  colorAccent      String  @default("#E8631C")
-  colorDark        String  @default("#1A1F26")
-  colorBackground  String  @default("#F7F9FB")
-  heroTitle        String
-  heroSubtitle     String
-  heroImage        String  @default("")
-  heroVideoUrl     String  @default("")
-  heroCta1Label    String
-  heroCta1Href     String
-  heroCta2Label    String
-  heroCta2Href     String
-  phone            String
-  landline         String  @default("")
-  whatsapp         String
-  email            String
-  address          String
-  mapEmbedUrl      String  @default("")
-  linkedinUrl      String  @default("")
-  facebookUrl      String  @default("")
-  youtubeUrl       String  @default("")
-  instagramUrl     String  @default("")
+  companyName      String @db.VarChar(200)
+  tagline          String @db.VarChar(250)
+  logoUrl          String  @default("") @db.VarChar(1000)
+  colorPrimary     String  @default("#0B3C6B") @db.VarChar(20)
+  colorSecondary   String  @default("#2F5D8A") @db.VarChar(20)
+  colorAccent      String  @default("#E8631C") @db.VarChar(20)
+  colorDark        String  @default("#1A1F26") @db.VarChar(20)
+  colorBackground  String  @default("#F7F9FB") @db.VarChar(20)
+  heroTitle        String @db.VarChar(200)
+  heroSubtitle     String @db.VarChar(500)
+  heroImage        String  @default("") @db.VarChar(1000)
+  heroVideoUrl     String  @default("") @db.VarChar(1000)
+  heroCta1Label    String @db.VarChar(50)
+  heroCta1Href     String @db.VarChar(1000)
+  heroCta2Label    String @db.VarChar(50)
+  heroCta2Href     String @db.VarChar(1000)
+  phone            String @db.VarChar(50)
+  landline         String  @default("") @db.VarChar(50)
+  whatsapp         String @db.VarChar(30)
+  email            String @db.VarChar(191)
+  address          String @db.VarChar(500)
+  mapEmbedUrl      String  @default("") @db.VarChar(1000)
+  linkedinUrl      String  @default("") @db.VarChar(1000)
+  facebookUrl      String  @default("") @db.VarChar(1000)
+  youtubeUrl       String  @default("") @db.VarChar(1000)
+  instagramUrl     String  @default("") @db.VarChar(1000)
   showStats        Boolean @default(true)
   showIndustries   Boolean @default(true)
   showCatalog      Boolean @default(true)
@@ -100,27 +100,27 @@ model SiteSettings {
   showClients      Boolean @default(true)
   showTestimonials Boolean @default(true)
   showQuoteForm    Boolean @default(true)
-  aboutOverview    String  @db.Text
-  mission          String  @db.Text
-  vision           String  @db.Text
-  companyValues    String  @db.Text
-  directorMessage  String  @db.Text
+  aboutOverview    String @db.Text
+  mission          String @db.Text
+  vision           String @db.Text
+  companyValues    String @db.Text
+  directorMessage  String @db.Text
 }
 
 model Stat {
   id     String  @id @default(cuid())
-  label  String
+  label  String @db.VarChar(100)
   value  Int
-  suffix String  @default("")
+  suffix String  @default("") @db.VarChar(20)
   order  Int     @default(0)
   active Boolean @default(true)
 }
 
 model Category {
   id          String    @id @default(cuid())
-  name        String
-  slug        String    @unique
-  description String    @default("")
+  name        String @db.VarChar(100)
+  slug        String    @unique @db.VarChar(100)
+  description String    @default("") @db.VarChar(500)
   order       Int       @default(0)
   active      Boolean   @default(true)
   products    Product[]
@@ -128,23 +128,23 @@ model Category {
 
 model Product {
   id             String         @id @default(cuid())
-  name           String
-  slug           String         @unique
+  name           String @db.VarChar(150)
+  slug           String         @unique @db.VarChar(100)
   categoryId     String
   category       Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  summary        String
-  description    String         @db.Text
-  badge          String         @default("")
-  tempRange      String         @default("")
-  thickness      String         @default("")
-  insulationCore String         @default("")
-  operation      String         @default("")
-  finish         String         @default("")
+  summary        String @db.VarChar(500)
+  description    String @db.MediumText
+  badge          String         @default("") @db.VarChar(50)
+  tempRange      String         @default("") @db.VarChar(100)
+  thickness      String         @default("") @db.VarChar(100)
+  insulationCore String         @default("") @db.VarChar(100)
+  operation      String         @default("") @db.VarChar(100)
+  finish         String         @default("") @db.VarChar(200)
   featured       Boolean        @default(false)
   active         Boolean        @default(true)
   order          Int            @default(0)
-  seoTitle       String         @default("")
-  seoDescription String         @default("")
+  seoTitle       String         @default("") @db.VarChar(100)
+  seoDescription String         @default("") @db.VarChar(200)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   specs          ProductSpec[]
@@ -160,8 +160,8 @@ model ProductSpec {
   id        String  @id @default(cuid())
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  label     String
-  value     String
+  label     String @db.VarChar(100)
+  value     String @db.VarChar(300)
   order     Int     @default(0)
 
   @@index([productId])
@@ -171,8 +171,8 @@ model ProductImage {
   id        String  @id @default(cuid())
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  url       String
-  alt       String  @default("")
+  url       String @db.VarChar(1000)
+  alt       String  @default("") @db.VarChar(300)
   order     Int     @default(0)
 
   @@index([productId])
@@ -183,8 +183,8 @@ model ProductFile {
   productId String
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   type      FileType
-  label     String   @default("")
-  url       String
+  label     String   @default("") @db.VarChar(150)
+  url       String @db.VarChar(1000)
   order     Int      @default(0)
 
   @@index([productId])
@@ -192,11 +192,11 @@ model ProductFile {
 
 model Industry {
   id          String    @id @default(cuid())
-  name        String
-  slug        String    @unique
-  summary     String
-  description String    @db.Text
-  image       String    @default("")
+  name        String @db.VarChar(100)
+  slug        String    @unique @db.VarChar(100)
+  summary     String @db.VarChar(500)
+  description String @db.Text
+  image       String    @default("") @db.VarChar(1000)
   order       Int       @default(0)
   active      Boolean   @default(true)
   products    Product[]
@@ -206,33 +206,33 @@ model Industry {
 
 model Service {
   id          String  @id @default(cuid())
-  title       String
-  slug        String  @unique
-  summary     String
-  description String  @db.Text
+  title       String @db.VarChar(150)
+  slug        String  @unique @db.VarChar(100)
+  summary     String @db.VarChar(500)
+  description String @db.Text
   order       Int     @default(0)
   active      Boolean @default(true)
 }
 
 model Lead {
   id           String     @id @default(cuid())
-  name         String
-  company      String     @default("")
-  phone        String
-  email        String     @default("")
-  city         String
-  message      String     @default("") @db.Text
+  name         String @db.VarChar(150)
+  company      String     @default("") @db.VarChar(200)
+  phone        String @db.VarChar(30)
+  email        String     @default("") @db.VarChar(191)
+  city         String @db.VarChar(150)
+  message      String     @default(dbgenerated("('')")) @db.Text
   industryId   String?
   industry     Industry?  @relation(fields: [industryId], references: [id], onDelete: SetNull)
   productId    String?
   product      Product?   @relation(fields: [productId], references: [id], onDelete: SetNull)
-  categoryName String     @default("")
-  productType  String     @default("")
+  categoryName String     @default("") @db.VarChar(150)
+  productType  String     @default("") @db.VarChar(200)
   widthMm      Int?
   heightMm     Int?
-  temperature  String     @default("")
+  temperature  String     @default("") @db.VarChar(100)
   status       LeadStatus @default(NEW)
-  notes        String     @default("") @db.Text
+  notes        String     @default(dbgenerated("('')")) @db.Text
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
@@ -242,10 +242,10 @@ model Lead {
 
 model Testimonial {
   id          String  @id @default(cuid())
-  author      String
-  designation String  @default("")
-  company     String  @default("")
-  quote       String  @db.Text
+  author      String @db.VarChar(150)
+  designation String  @default("") @db.VarChar(150)
+  company     String  @default("") @db.VarChar(200)
+  quote       String @db.Text
   rating      Int? // 1-5, only when the customer actually gave one
   order       Int     @default(0)
   active      Boolean @default(true)
@@ -253,18 +253,18 @@ model Testimonial {
 
 model Project {
   id           String        @id @default(cuid())
-  title        String
-  slug         String        @unique
+  title        String @db.VarChar(200)
+  slug         String        @unique @db.VarChar(100)
   industryId   String?
   industry     Industry?     @relation(fields: [industryId], references: [id], onDelete: SetNull)
-  client       String        @default("")
-  location     String        @default("")
-  year         String        @default("")
-  summary      String
-  problem      String        @default("") @db.Text
-  solution     String        @default("") @db.Text
-  outcome      String        @default("") @db.Text
-  image        String        @default("")
+  client       String        @default("") @db.VarChar(150)
+  location     String        @default("") @db.VarChar(150)
+  year         String        @default("") @db.VarChar(20)
+  summary      String @db.VarChar(500)
+  problem      String        @default(dbgenerated("('')")) @db.Text
+  solution     String        @default(dbgenerated("('')")) @db.Text
+  outcome      String        @default(dbgenerated("('')")) @db.Text
+  image        String        @default("") @db.VarChar(1000)
   isCaseStudy  Boolean       @default(false)
   illustrative Boolean       @default(false)
   featured     Boolean       @default(false)
@@ -275,10 +275,10 @@ model Project {
 
 model GalleryItem {
   id        String    @id @default(cuid())
-  title     String
+  title     String @db.VarChar(200)
   type      MediaType @default(IMAGE)
-  url       String
-  thumbnail String    @default("")
+  url       String @db.VarChar(1000)
+  thumbnail String    @default("") @db.VarChar(1000)
   projectId String?
   project   Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
   order     Int       @default(0)
@@ -287,19 +287,19 @@ model GalleryItem {
 
 model ClientLogo {
   id      String  @id @default(cuid())
-  name    String
-  logoUrl String
-  website String  @default("")
+  name    String @db.VarChar(150)
+  logoUrl String @db.VarChar(1000)
+  website String  @default("") @db.VarChar(1000)
   order   Int     @default(0)
   active  Boolean @default(true)
 }
 
 model Download {
   id          String       @id @default(cuid())
-  title       String
-  description String       @default("")
+  title       String @db.VarChar(200)
+  description String       @default("") @db.VarChar(500)
   kind        DownloadKind @default(TECHNICAL)
-  fileUrl     String       @default("")
+  fileUrl     String       @default("") @db.VarChar(1000)
   isMaster    Boolean      @default(false)
   order       Int          @default(0)
   active      Boolean      @default(true)
@@ -307,25 +307,25 @@ model Download {
 
 model BlogCategory {
   id    String     @id @default(cuid())
-  name  String
-  slug  String     @unique
+  name  String @db.VarChar(100)
+  slug  String     @unique @db.VarChar(100)
   order Int        @default(0)
   posts BlogPost[]
 }
 
 model BlogPost {
   id             String        @id @default(cuid())
-  title          String
-  slug           String        @unique
-  excerpt        String
-  content        String        @db.Text
-  thumbnail      String        @default("")
+  title          String @db.VarChar(200)
+  slug           String        @unique @db.VarChar(100)
+  excerpt        String @db.VarChar(500)
+  content        String @db.MediumText
+  thumbnail      String        @default("") @db.VarChar(1000)
   categoryId     String?
   category       BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   status         PublishStatus @default(DRAFT)
   publishedAt    DateTime?
-  seoTitle       String        @default("")
-  seoDescription String        @default("")
+  seoTitle       String        @default("") @db.VarChar(100)
+  seoDescription String        @default("") @db.VarChar(200)
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 }

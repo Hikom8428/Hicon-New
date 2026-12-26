@@ -2,7 +2,7 @@
 
 ## Project status (as of 2026-12-25, end of day)
 
-Stack: Next.js 15 App Router + TypeScript + Tailwind + Prisma (local Postgres on port 5433) + custom JWT admin auth.
+Stack: Next.js 15 App Router + TypeScript + Tailwind + Prisma (local MySQL 8 in Docker on port 3307; switched from Postgres for Hostinger) + custom JWT admin auth.
 Location: `D:\Hicon new`. Git-tracked locally (not pushed anywhere yet).
 
 Admin login: `admin@hicon.co.in` / `Hicon@Admin2026` (CHANGE before any real deploy).
@@ -20,7 +20,7 @@ Admin login: `admin@hicon.co.in` / `Hicon@Admin2026` (CHANGE before any real dep
 ### How to run locally
 ```
 cd "D:/Hicon new"
-npm run db:start      # local Postgres, port 5433
+npm run db:start      # local MySQL in Docker, port 3307
 npm run build          # or npm run dev for hot reload
 npm start              # production server on :3000
 ```
@@ -56,7 +56,7 @@ User's instruction: "pehle wise one by one complete karo" — do NOT skip ahead 
 - Product `offers`/`review`/`aggregateRating` schema data doesn't exist — no rich results (price/rating stars) in Google until real data is added.
 
 ## Deployment plan (when user is ready — NOT yet, explicitly told to stay local)
-User has a Hostinger account (second ID) with a plan supporting 5 live apps, wants Node.js deployment there. Wait for user to provide: app folder path / hPanel Node.js app config, Node version available, startup command expectations, and confirm whether Hostinger plan includes Postgres or whether to point at an external Postgres (Neon/Supabase) — shared hosting plans typically only offer MySQL.
+User has a Hostinger account (second ID) with a plan supporting 5 live apps, wants Node.js deployment there. Wait for user to provide: app folder path / hPanel Node.js app config, Node version available, startup command expectations, Database: Hostinger's Business plan offers MySQL only, so the app now runs on MySQL. On the server: set `DATABASE_URL` in hPanel, then `npm run db:deploy` and (first time only) `npm run db:seed`.
 
 ## Working conventions established in this project
 - Every phase: write a `PHASE_X_SPEC.md`, run `claude -p "$(cat PHASE_X_SPEC.md)" --dangerously-skip-permissions --max-turns 200` as a background process, then INDEPENDENTLY verify (`npm run typecheck`, `npm run build`, smoke-test routes) before trusting the agent's self-report, then `git add -A && git commit`, then delete the spec/log scratch files before committing.

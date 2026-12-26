@@ -2,7 +2,7 @@
 
 Public marketing site and admin CMS for Hicon Engineering Company (P) Limited.
 
-**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 3 · Framer Motion · Prisma 6 + PostgreSQL · custom JWT + database sessions (bcrypt) · Zod.
+**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 3 · Framer Motion · Prisma 6 + MySQL · custom JWT + database sessions (bcrypt) · Zod.
 
 ---
 
@@ -46,7 +46,7 @@ These were written or assumed during the build and are **not confirmed facts**.
 
 ## Local setup
 
-Requirements: Node.js 20+ and PostgreSQL 14+ (local binaries, Docker, or a hosted database).
+Requirements: Node.js 20+ and MySQL 8 (Docker locally, or a hosted MySQL/MariaDB database).
 
 ```bash
 npm install
@@ -57,7 +57,7 @@ cp .env.example .env          # then set AUTH_SECRET
 
 | Name | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `DATABASE_URL` | yes | MySQL connection string, `mysql://user:password@host:3306/database` (URL-encode special characters in the password) |
 | `AUTH_SECRET` | yes | 32+ random characters used to sign session cookies |
 | `NEXT_PUBLIC_SITE_URL` | yes in production | Public origin for canonical URLs, sitemap, robots, OpenGraph. **Set before `npm run build`.** |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | no | First admin account |
@@ -65,11 +65,9 @@ cp .env.example .env          # then set AUTH_SECRET
 
 Generate a secret: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
 
-### Start PostgreSQL (pick one)
+### Start MySQL
 
-1. **Installed Postgres binaries:** `npm run db:start` (stop with `npm run db:stop`). Creates a private cluster in `./.postgres` on port **5433**; it does not touch any system Postgres service. Set `PG_BIN` if the binaries are not found. Run it again after a reboot.
-2. **Docker:** `docker compose up -d` (same port and credentials). Provided but not exercised during the build, because the Docker daemon was not running.
-3. **Neon / Supabase:** put their connection string in `DATABASE_URL`. For pooled connections use the direct (non-pooled) string when running migrations.
+With Docker Desktop running, `npm run db:start` starts the `mysql:8` container from `docker-compose.yml` on port **3307** (`npm run db:stop` stops it; data is kept in a Docker volume). To use a hosted database instead, put its connection string in `DATABASE_URL`.
 
 ### Create tables, seed, run
 
@@ -122,7 +120,7 @@ Put nginx or Caddy in front for HTTPS. Have it **overwrite** `X-Forwarded-For`, 
 ### Vercel
 
 1. Push to Git and import the project.
-2. Add a hosted Postgres (Neon, Supabase, Vercel Marketplace) and set `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`.
+2. Add a hosted MySQL database and set `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`.
 3. From your machine, pointed at that database: `npm run db:deploy && npm run db:seed`.
 4. Deploy (build command `npm run build`).
 

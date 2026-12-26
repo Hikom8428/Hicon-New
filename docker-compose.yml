@@ -1,18 +1,22 @@
+# Local development database only. Started and stopped by `npm run db:start` / `db:stop`.
 services:
   db:
-    image: postgres:16-alpine
+    image: mysql:8
     restart: unless-stopped
     environment:
-      POSTGRES_USER: hicon
-      POSTGRES_PASSWORD: hicon_local_pw
-      POSTGRES_DB: hicon
+      MYSQL_ROOT_PASSWORD: hicon_local_pw
+      MYSQL_USER: hicon
+      MYSQL_PASSWORD: hicon_local_pw
+      MYSQL_DATABASE: hicon
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:3307:3306"
     volumes:
-      - hicon_pg:/var/lib/postgresql/data
+      - hicon_mysql:/var/lib/mysql
+      - ./scripts/mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hicon -d hicon"]
-      interval: 5s
-      retries: 10
+      # TCP, not the socket: the temporary server used during first-time setup has no TCP port.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uhicon", "-phicon_local_pw"]
+      interval: 3s
+      retries: 40
 volumes:
-  hicon_pg:
+  hicon_mysql:
