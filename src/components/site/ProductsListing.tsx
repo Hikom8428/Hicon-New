@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { LocationLinks } from "@/components/site/LocationLinks";
 import { ProductGrid } from "@/components/site/ProductGrid";
 import { Container, PageHeader } from "@/components/site/Section";
 import { toCard } from "@/lib/card";
+import { CITIES } from "@/lib/cities";
+import { CATEGORY_COPY, locationPath } from "@/lib/locations";
 import { getCategoriesWithProducts, getIndustries, getProducts } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +25,17 @@ export async function ProductsListing({ category, industry }: { category?: strin
   };
   const chip = (on: boolean) =>
     cn("rounded-full border px-3 py-1.5 text-sm font-semibold transition", on ? "border-primary bg-primary text-white" : "border-slate-300 bg-white hover:border-primary hover:text-primary");
+
+  // A category view links all its cities. The unfiltered page shows three per
+  // category, rotating so every city appears; city pages cross-link the rest.
+  const locationLinks = categories
+    .filter((c) => Object.hasOwn(CATEGORY_COPY, c.slug) && (!activeCategory || c === activeCategory))
+    .flatMap((c, i) =>
+      (activeCategory ? CITIES : [0, 1, 2].map((n) => CITIES[(i * 3 + n) % CITIES.length]!)).map((city) => ({
+        href: locationPath(c.slug, city.slug),
+        label: `${CATEGORY_COPY[c.slug]!.searchName} in ${city.name}`,
+      })),
+    );
 
   return (
     <>
@@ -44,6 +58,11 @@ export async function ProductsListing({ category, industry }: { category?: strin
           <ProductGrid key={`${category}-${industry}`} products={products.map(toCard)} eager={3} />
         ) : (
           <p className="card p-8 text-center text-slate-600">No products match these filters. <Link href="/products" className="font-semibold text-primary underline">Clear filters</Link></p>
+        )}
+        {locationLinks.length > 0 && (
+          <div className="mt-12 border-t border-slate-200 pt-8">
+            <LocationLinks title="Popular locations" links={locationLinks} />
+          </div>
         )}
       </Container>
     </>

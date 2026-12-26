@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, Download, Factory, Ruler, ShieldCheck, Thermometer, Truck, Wrench } from "lucide-react";
+import { BadgeCheck, Download } from "lucide-react";
 import { CaseStudyCard } from "@/components/site/CaseStudy";
 import { CatalogTabs } from "@/components/site/CatalogTabs";
 import { CountUp } from "@/components/site/CountUp";
 import { IndustryCards } from "@/components/site/IndustryCards";
 import { QuoteFormLoader } from "@/components/site/QuoteSection";
 import { Container, SectionHeading } from "@/components/site/Section";
+import { WhyHicon } from "@/components/site/WhyHicon";
 import { Reveal } from "@/components/ui/Reveal";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { toCard } from "@/lib/card";
@@ -21,15 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   return pageMeta({ title: "Hicon Engineering — Insulated Doors, Panels & Docking Solutions", description: s.heroSubtitle, path: "/", absoluteTitle: true });
 }
-
-const WHY = [
-  { icon: Factory, title: "Own manufacturing", text: "Panels and doors are fabricated at our Greater Noida works, so dimensions, finishes and lead times stay under one roof." },
-  { icon: Thermometer, title: "Built for the temperature", text: "Core thickness, gaskets, heaters and hardware are selected for chiller, freezer or blast-freezer duty, not picked from a single standard door." },
-  { icon: Ruler, title: "Made to opening size", text: "Doors and panels are engineered to your site drawings, with custom clear openings and finishes." },
-  { icon: Wrench, title: "Installation & service", text: "Pan-India installation, commissioning and spares for gaskets, rollers, heaters and automation." },
-  { icon: ShieldCheck, title: "ISO 9001:2015", text: "A certified quality management system covers design, fabrication and dispatch." },
-  { icon: Truck, title: "One accountable vendor", text: "Insulated envelope, doors and loading-bay equipment from a single team avoids interface gaps on site." },
-];
 
 export default async function HomePage() {
   const s = await getSettings();
@@ -116,17 +108,7 @@ export default async function HomePage() {
       {s.showWhy && (
         <Container>
           <SectionHeading eyebrow="Why choose Hicon" title="Engineering you can put a temperature on" />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {WHY.map(({ icon: Icon, title, text }) => (
-              <Reveal key={title}>
-                <div className="card card-hover h-full p-6">
-                  <Icon className="h-8 w-8 text-accent" />
-                  <h3 className="mt-4 font-display text-xl font-semibold">{title}</h3>
-                  <p className="mt-2 text-sm text-slate-600">{text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <WhyHicon />
         </Container>
       )}
 
